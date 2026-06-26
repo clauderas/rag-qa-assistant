@@ -1,0 +1,153 @@
+{
+  "compilerOptions": {
+    // =========================================================================
+    // Cible et modules
+    // =========================================================================
+    
+    /** Version ECMAScript cible pour la sortie */
+    "target": "ES2020",
+    
+    /** Utiliser les classes ESNext pour le support des décorateurs */
+    "useDefineForClassFields": true,
+    
+    /** Bibliothèques à inclure pour la compilation */
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    
+    /** Système de modules */
+    "module": "ESNext",
+    
+    /** Résolution des modules à la Node.js */
+    "moduleResolution": "bundler",
+    
+    /** Permettre l'import de modules CommonJS */
+    "esModuleInterop": true,
+    
+    /** Permettre les imports JSON */
+    "resolveJsonModule": true,
+    
+    /** Conserver les imports de modules non-TypeScript */
+    "allowImportingTsExtensions": true,
+    
+    // =========================================================================
+    // JSX et React
+    // =========================================================================
+    
+    /** Utiliser la transformation JSX automatique de React 17+ */
+    "jsx": "react-jsx",
+    
+    // =========================================================================
+    // Vérifications strictes
+    // =========================================================================
+    
+    /** Activer toutes les vérifications strictes */
+    "strict": true,
+    
+    /** Vérifier les chemins d'import sensibles à la casse */
+    "forceConsistentCasingInFileNames": true,
+    
+    /** Vérifier que les imports sont utilisés */
+    "noUnusedLocals": true,
+    
+    /** Vérifier que les paramètres sont utilisés */
+    "noUnusedParameters": true,
+    
+    /** Empêcher les fallthrough dans les switch */
+    "noFallthroughCasesInSwitch": true,
+    
+    /** Vérification stricte des appels de fonctions */
+    "strictFunctionTypes": true,
+    
+    /** Vérification des propriétés null/undefined */
+    "strictNullChecks": true,
+    
+    /** Vérification de l'initialisation des propriétés */
+    "strictPropertyInitialization": true,
+    
+    // =========================================================================
+    // Options de sortie
+    // =========================================================================
+    
+    /** Ne pas émettre de fichiers JS (Vite s'en charge) */
+    "noEmit": true,
+    
+    /** Supprimer les commentaires */
+    "removeComments": true,
+    
+    /** Générer des sourcemaps */
+    "sourceMap": true,
+    
+    // =========================================================================
+    // Résolution des modules (façon TypeScript 6.0+)
+    // =========================================================================
+    
+    /** 
+     * Alias pour les imports - Configuration compatible TypeScript 6.0+
+     * 
+     * Note : 'baseUrl' est remplacé par la configuration explicite dans 'paths'
+     * et la configuration correspondante dans vite.config.ts
+     */
+    "paths": {
+      "@/*": ["./src/*"],
+      "@components/*": ["./src/components/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@services/*": ["./src/services/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@types/*": ["./src/types/*"],
+      "@utils/*": ["./src/utils/*"]
+    },
+    
+    /** 
+     * Racine du projet pour la résolution des modules
+     * Utilise '.' comme racine au lieu de 'baseUrl'
+     */
+    "rootDir": ".",
+    
+    /** Types à inclure automatiquement */
+    "types": ["vite/client", "node"],
+    
+    // =========================================================================
+    // Options supplémentaires
+    // =========================================================================
+    
+    /** Ignorer les vérifications sur les bibliothèques */
+    "skipLibCheck": true,
+    
+    /** Permettre les imports par défaut synthétiques */
+    "allowSyntheticDefaultImports": true,
+    
+    /** Mode isolé pour la compilation par fichier */
+    "isolatedModules": true,
+    
+    /** Permettre les fichiers JavaScript */
+    "allowJs": false
+  },
+  
+  // ===========================================================================
+  // Fichiers à inclure/exclure
+  // ===========================================================================
+  
+  /** Fichiers à inclure dans la compilation */
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.d.ts",
+    "vite-env.d.ts"
+  ],
+  
+  /** Fichiers à exclure de la compilation */
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx"
+  ],
+  
+  /** Références à d'autres projets TypeScript */
+  "references": [
+    { "path": "./tsconfig.node.json" }
+  ]
+}

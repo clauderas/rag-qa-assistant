@@ -1,0 +1,5 @@
+# Créer les fichiers .gitkeep pour garder les dossiers vides dans Git
+touch backend/data/documents/.gitkeep
+touch backend/data/vectorstore/.gitkeep
+touch backend/data/metadata/.gitkeep
+touch backend/logs/.gitkeep
