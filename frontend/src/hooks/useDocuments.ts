@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { documentAPI } from '../services/api';
 import type { Document } from '../types';
 import toast from 'react-hot-toast';
@@ -51,8 +51,11 @@ export const useDocuments = () => {
     fetchDocuments();
   }, [fetchDocuments]);
 
+  // Mémoïsation des documents pour éviter les re-renders inutiles
+  const memoizedDocuments = useMemo(() => documents, [documents]);
+
   return {
-    documents,
+    documents: memoizedDocuments,
     loading,
     error,
     uploadDocument,

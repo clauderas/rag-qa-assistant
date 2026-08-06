@@ -2,7 +2,6 @@
 Module de récupération de contexte pour le RAG.
 Recherche sémantique et récupération des chunks pertinents.
 """
-from asyncio.log import logger
 from typing import List, Dict
 from app.services.vector_store_service import VectorStoreService
 from app.core.config import settings
@@ -35,15 +34,6 @@ class ContextRetriever:
         top_k = top_k or settings.TOP_K
         
         app_logger.info(f"Recherche de contexte pour la question : {question[:100]}...")
-        logger.info("Étape 1 : génération embedding question")
-
-        question_embedding = self.embedding_service.embed_query(question)
-
-        logger.info("Étape 2 : embedding terminé")
-
-        results = self.vector_store.search(question_embedding, k=5)
-
-        logger.info(f"Étape 3 : FAISS terminé ({len(results)} résultats)")  
         
         # Recherche sémantique
         results = self.vector_store.search(question, k=top_k)
