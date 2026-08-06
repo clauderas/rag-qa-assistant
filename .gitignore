@@ -1,25 +1,16 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
+```
+# Dependencies
+node_modules/
+
+# Environment
 .env
+.env.local
+*.env.*
 
-# Backend data
-backend/data/
-backend/logs/
-backend/.env
+# Logs and temp files
+*.log
+*.tmp
 
-# Node
-frontend/node_modules/
-frontend/dist/
-
-# IDE
-.idea/
-.vscode/
-*.swp
-
-# OS
-.DS_Store
-Thumbs.db
+# Package lock files
+package-lock.json
+```

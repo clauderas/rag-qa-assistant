@@ -2,6 +2,7 @@
 Service de gestion des documents.
 Gère l'upload, le traitement, l'indexation et la suppression des documents.
 """
+import asyncio
 import shutil
 import uuid
 from pathlib import Path
@@ -69,13 +70,15 @@ class DocumentService:
         )
         
         try:
-            # Sauvegarde du fichier
+            # Sauvegarde du fichier (opération I/O bloquante)
             file_path = settings.documents_dir / document.filename
             file_path = self._get_unique_filepath(file_path)
             document.filename = file_path.name
             
-            with open(file_path, 'wb') as f:
-                f.write(content)
+            # Exécution dans un thread pool pour éviter de bloquer l'event loop
+            await asyncio.get_event_loop().run_in_executor(
+                None, self._save_file_sync, file_path, content
+            )
             
             app_logger.info(f"Fichier sauvegardé : {file_path}")
             
@@ -83,14 +86,18 @@ class DocumentService:
             document.status = DocumentStatus.PROCESSING
             document.updated_at = datetime.now()
             
-            # Extraction du texte
-            text = TextProcessor.extract_text(file_path, document.file_type.value)
+            # Extraction du texte (opération I/O intensive)
+            text = await asyncio.get_event_loop().run_in_executor(
+                None, TextProcessor.extract_text, file_path, document.file_type.value
+            )
             
-            # Chunking
-            chunks = self.chunker.split_text(text)
+            # Chunking (opération CPU intensive)
+            chunks = await asyncio.get_event_loop().run_in_executor(
+                None, self.chunker.split_text, text
+            )
             app_logger.info(f"Document divisé en {len(chunks)} chunks")
             
-            # Indexation
+            # Indexation (opération CPU + I/O intensive)
             metadatas = [
                 {
                     'content': chunk,
@@ -101,10 +108,12 @@ class DocumentService:
                 for i, chunk in enumerate(chunks)
             ]
             
-            self.vector_store_service.add_documents(
-                texts=chunks,
-                metadatas=metadatas,
-                document_id=document.id
+            await asyncio.get_event_loop().run_in_executor(
+                None, 
+                self.vector_store_service.add_documents,
+                chunks,
+                metadatas,
+                document.id
             )
             
             # Mise à jour du document
@@ -113,7 +122,9 @@ class DocumentService:
             document.updated_at = datetime.now()
             
             # Sauvegarde des métadonnées
-            self._save_metadata(document)
+            await asyncio.get_event_loop().run_in_executor(
+                None, self._save_metadata, document
+            )
             
             app_logger.info(f"Document traité avec succès : {document.id}")
             return document
@@ -125,6 +136,11 @@ class DocumentService:
             
             app_logger.error(f"Erreur lors du traitement du document : {str(e)}")
             raise
+    
+    def _save_file_sync(self, file_path: Path, content: bytes):
+        """Sauvegarde synchrone du fichier"""
+        with open(file_path, 'wb') as f:
+            f.write(content)
     
     def get_document(self, document_id: str) -> Optional[Document]:
         """
@@ -216,3 +232,17 @@ class DocumentService:
             counter += 1
         
         return file_path
+    
+    def get_all_documents_sync(self) -> List[Document]:
+        """Version synchrone de get_all_documents pour run_in_executor"""
+        documents = []
+        
+        for metadata_file in settings.metadata_dir.glob("*.json"):
+            try:
+                with open(metadata_file, 'r') as f:
+                    data = json.load(f)
+                documents.append(Document(**data))
+            except Exception as e:
+                app_logger.error(f"Erreur lors de la lecture de {metadata_file}: {str(e)}")
+        
+        return sorted(documents, key=lambda d: d.created_at, reverse=True)

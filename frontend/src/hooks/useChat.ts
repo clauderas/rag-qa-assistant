@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { qaAPI } from '../services/api';
 import type { ChatMessage, AnswerResponse } from '../types';
 import toast from 'react-hot-toast';
@@ -57,8 +57,11 @@ export const useChat = () => {
     setMessages([]);
   }, []);
 
+  // Mémoïsation des messages pour éviter les re-renders inutiles
+  const memoizedMessages = useMemo(() => messages, [messages]);
+
   return {
-    messages,
+    messages: memoizedMessages,
     loading,
     sendMessage,
     clearChat,

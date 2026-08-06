@@ -2,7 +2,6 @@
 Module de génération de réponses RAG.
 Combine le contexte récupéré avec le LLM pour générer des réponses.
 """
-from asyncio.log import logger
 import time
 from typing import List, Dict, Tuple
 from app.services.groq_service import GroqService
@@ -99,12 +98,7 @@ Réponse (basée uniquement sur le contexte ci-dessus) :"""
             f"Réponse générée en {processing_time:.2f}s "
             f"(confiance: {confidence_score:.2f})"
         )
-        logger.info("Étape 4 : contexte récupéré")
-
-        response = self.groq_service.generate(...)
-
-        logger.info("Étape 5 : réponse Groq reçue")
-
+        
         # Formatage des sources
         sources = [
             {
